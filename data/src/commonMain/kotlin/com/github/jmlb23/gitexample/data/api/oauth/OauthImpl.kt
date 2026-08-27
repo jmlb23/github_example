@@ -6,7 +6,10 @@ import com.soywiz.krypto.sha256
 import io.ktor.client.HttpClient
 import io.ktor.client.call.*
 import io.ktor.client.request.get
+import io.ktor.client.request.parameter
+import io.ktor.client.request.post
 import io.ktor.http.Url
+import io.ktor.http.parametersOf
 import io.ktor.util.*
 import io.ktor.utils.io.charsets.Charsets
 import io.ktor.utils.io.core.toByteArray
@@ -18,20 +21,31 @@ internal class OauthImpl(
 	private val httpClient: HttpClient
 ) : Oauth {
 	private val verifier: String =
-		Random.nextBytes(32)
-			.let { it.base64 }
+        Random.nextBytes(50)
+			.base64
+			.replace("=", "")
+			.replace("/", "_")
+			.replace("+", "-")
+
 
 
 	private fun challenge(): String =
-		verifier.toByteArray(Charsets.ISO_8859_1).let {
-			it.sha256().base64
-		}
+        verifier.toByteArray(Charsets.ISO_8859_1)
+            .sha256()
+            .base64
+			.replace("=", "")
+			.replace("/", "_")
+			.replace("+", "-")
 
-	private val state = Random.nextBytes(32).joinToString("")
+	private val state = Random.nextBytes(20)
+		.joinToString("")
+		.replace("=", "")
+		.replace("/", "_")
+		.replace("+", "-")
 
 
 	private fun uri(): String =
-		"${BuildKonfig.AUTH_URI}/?&response_type=code&client_id=${BuildKonfig.CLIENT_ID}&redirect_uri=${BuildKonfig.REDIR_URI}&scope=api,notifications&code_challenge=${challenge()}&code_challenge_method=S256&state=$state"
+		"${BuildKonfig.AUTH_URI}/?response_type=code&client_id=${BuildKonfig.CLIENT_ID}&redirect_uri=${BuildKonfig.REDIR_URI}&scope=api,notifications&code_challenge=${challenge()}&code_challenge_method=S256&state=$state"
 
 	override fun getUrlLaunchFlow(): String =
 		Url(uri()).toString()
@@ -41,8 +55,20 @@ internal class OauthImpl(
 		code: String,
 		state: String
 	): String? {
+		val response = JsonObject(
+			httpClient.post(BuildKonfig.TOKEN_URI, {
+				parameter("client_id", BuildKonfig.CLIENT_ID)
+				parameter("client_secret", BuildKonfig.SECRET)
+				parameter("code", code)
+				parameter("redirect_uri", BuildKonfig.REDIR_URI)
+				parameter("code_verifier", verifier)
+			}).body()
+		)
+		println(response.toString())
 		return if (state == this.state)
-			JsonObject(httpClient.get("${BuildKonfig.TOKEN_URI}/?client_id=${BuildKonfig.CLIENT_ID}&client_secret=${BuildKonfig.SECRET}&code=$code&redirect_uri=${BuildKonfig.REDIR_URI}").body())["access_token"]?.jsonPrimitive?.content
+			response["access_token"]?.jsonPrimitive?.content.apply {
+				if(this?.isEmpty() == true) throw IllegalArgumentException(response["error"]?.jsonPrimitive?.content)
+			}
 		else throw IllegalArgumentException("State not valid")
 	}
 
