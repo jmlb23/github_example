@@ -6,8 +6,8 @@ import com.github.jmlb23.gitexample.flatMap
 import com.github.jmlb23.gitexample.mapper.toDomain
 import com.github.jmlb23.gitexample.mapper.toEntity
 import com.github.jmlb23.gitexample.repository.RepoFavoriteRepository
-import io.realm.Realm
-import io.realm.query
+import io.realm.kotlin.Realm
+import io.realm.kotlin.ext.query
 
 class RepoFavoriteRepositoryImpl(private val realm: Realm) : RepoFavoriteRepository {
 	override suspend fun add(e: RepoFavorite): Result<Int> = runCatching {

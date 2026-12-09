@@ -24,9 +24,9 @@ import io.ktor.client.plugins.observer.*
 import io.ktor.client.request.*
 import io.ktor.client.statement.*
 import io.ktor.serialization.kotlinx.json.*
-import io.realm.Configuration
-import io.realm.Realm
-import io.realm.RealmConfiguration
+import io.realm.kotlin.Configuration
+import io.realm.kotlin.Realm
+import io.realm.kotlin.RealmConfiguration
 import kotlinx.serialization.json.Json
 import org.koin.core.context.loadKoinModules
 import org.koin.core.qualifier.qualifier
@@ -60,7 +60,7 @@ val di = module {
     }
 
     single<Configuration> {
-        RealmConfiguration.with(
+        RealmConfiguration.create(
             schema = setOf(
                 RepositoryFavoriteId::class,
             )

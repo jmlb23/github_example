@@ -1,8 +1,8 @@
 plugins {
     kotlin("multiplatform")
-    kotlin("plugin.serialization") version "1.6.21"
+    kotlin("plugin.serialization") version "1.7.20"
     id("com.codingfeline.buildkonfig")
-    id("io.realm.kotlin") version "0.10.2"
+    id("io.realm.kotlin") version "1.5.0"
 }
 
 
@@ -21,7 +21,7 @@ kotlin {
                 implementation("com.soywiz.korlibs.krypto:krypto:2.2.0")
                 implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.6.1-native-mt")
                 api("com.russhwolf:multiplatform-settings-no-arg:0.8.1")
-                implementation("io.realm.kotlin:library-base:0.10.2")
+                implementation("io.realm.kotlin:library-base:1.5.0")
                 implementation(kotlin("stdlib"))
             }
         }

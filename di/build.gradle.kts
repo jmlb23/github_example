@@ -37,7 +37,7 @@ kotlin {
                 implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.6.1-native-mt")
                 implementation("io.insert-koin:koin-core:3.2.0")
                 api("com.russhwolf:multiplatform-settings-no-arg:0.9")
-                implementation("io.realm.kotlin:library-base:0.10.2")
+                implementation("io.realm.kotlin:library-base:1.5.0")
             }
         }
         val commonTest by getting {
